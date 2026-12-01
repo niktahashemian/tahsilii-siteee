@@ -1,70 +1,202 @@
-import '../assets/css/auth.css';
+'use client';
 
-export default function AboutPage() {
+import { useState } from 'react';
+import Image from 'next/image';
+
+import Link from 'next/link';
+import './assets/css/style.css';
+
+export default function HomePage() {
+
+  const [selectedGrade, setSelectedGrade] = useState<string | null>(null);
+  const [selectedField, setSelectedField] = useState<string | null>(null);
+  const [selectedExam, setSelectedExam] = useState<string | null>(null);
+
+  const grades = [
+    { id: 1, name: 'دهم', value: '10' },
+    { id: 2, name: 'یازدهم', value: '11' },
+    { id: 3, name: 'دوازدهم', value: '12' }
+  ];
+
+  const exams = [
+    { id: 1, name: 'آزمون مسیر سبز', value: 'ghalamchi', icon: '📚', color: '#4CAF50' },
+    { id: 2, name: 'آزمون مسیر آبی', value: 'maz', icon: '🎯', color: '#2196F3' },
+    { id: 3, name: 'آزمون گزینه دو', value: 'gozine2', icon: '⭐', color: '#FF9800' },
+    { id: 4, name: 'آزمون مسیر بنفش', value: 'sanjesh', icon: '⭐', color: '#6011a1ff' },
+    { id: 5, name: 'مسیر زمردی', value: 'kheili sabz', icon: '⭐', color: '#ec0f22ff' }
+  ];
+
+  const handleGradeClick = (gradeName: string) => {
+    setSelectedGrade(gradeName);
+    setSelectedField(null);
+    setSelectedExam(null);
+    console.log(`پایه ${gradeName} انتخاب شد`);
+  };
+
+  const handleFieldClick = (fieldName: string) => {
+    setSelectedField(fieldName);
+    setSelectedExam(null);
+    console.log(`رشته ${fieldName} انتخاب شد`);
+  };
+
+  const handleExamClick = (examValue: string) => {
+    setSelectedExam(examValue);
+    console.log(`آزمون ${examValue} انتخاب شد`);
+  };
+
+  const resetSelection = () => {
+    setSelectedGrade(null);
+    setSelectedField(null);
+    setSelectedExam(null);
+  };
+
+  const goBackToExams = () => {
+    setSelectedExam(null);
+  };
+
+  // تبدیل نام فارسی پایه به انگلیسی برای مسیر
+  const getGradePath = (grade: string) => {
+    const gradeMap: { [key: string]: string } = {
+      'دهم': 'dahom',
+      'یازدهم': 'yazdahom',
+      'دوازدهم': 'davazdahom'
+    };
+    return gradeMap[grade] || grade;
+  };
+
+  // نیم سال‌ها
+  const semesters = [
+    { id: 1, name: 'نیم سال اول', value: 'first-half' },
+    { id: 2, name: 'نیم سال دوم', value: 'second-half' }
+  ];
+
   return (
-    <div style={{ width: '100%', minHeight: '100vh', direction: 'rtl', textAlign: 'right', background: '#fff', padding: '3rem clamp(1.25rem, 5vw, 4rem)', boxSizing: 'border-box' }}>
-      <h1 style={{ margin: '0 0 1.5rem', fontSize: '2rem', color: '#1e1b4b' }}>درباره‌ی مرکز مشاوره‌ی پرتو امید</h1>
+    <div className="container">
+      <Link href="/">
+        <Image
+          src="/img/parto.PNG"
+          className="ras-logo-image"
+          alt="پرتو امید"
+          width={120}
+          height={20}
+          priority
+        />
+      </Link>
+      <div className="buttonGroup">
+        {grades.map((grade) => (
+          <button
+            key={grade.id}
+            className="gradeButton"
+            onClick={() => handleGradeClick(grade.name)}
+          >
+            پایه {grade.name}
+          </button>
+        ))}
+      </div>
 
-      <p style={{ lineHeight: 2.1, color: '#334155', margin: '0 0 1rem' }}>
-        مرکز مشاوره‌ی پرتو امید حدود ده تا یازده سال است که در زمینه‌ی آموزش و مشاوره فعالیت می‌کند.
-        هدف ما این است که دانش‌آموزان و خانواده‌ها با تمرین منظم، مسیر تحصیلی مناسب و آرامش روانی، با اعتماد به آینده نگاه کنند.
-      </p>
+      {/* نمایش رشته‌ها */}
+      {selectedGrade && !selectedField && (
+        <div className="reshte">
+          <div className="message" onClick={() => handleFieldClick('ensani')}>
+            {selectedGrade} انسانی
+          </div>
+          <div className="message" onClick={() => handleFieldClick('riyazi')}>
+            {selectedGrade} ریاضی
+          </div>
+          <div className="message" onClick={() => handleFieldClick('tajrobi')}>
+            {selectedGrade} تجربی
+          </div>
+          {/* <div className="message" onClick={() => handleFieldClick('tajrobi')}>
+            {selectedGrade} تربیت بدنی
+          </div> */}
+        </div>
+      )}
 
-      <h2 style={{ marginTop: '2rem', fontSize: '1.3rem', color: '#1e1b4b' }}>آزمون‌های شبیه‌ساز کنکور</h2>
-      <p style={{ lineHeight: 2.1, color: '#334155', margin: '0 0 1rem' }}>
-        در سایت، آزمون‌های شبیه‌ساز کنکور در قالب‌های ماز، قلمچی، سنجش، گزینه ۲ و خیلی سبز آماده شده است.
-        هر آزمون شامل سؤال‌های دسته‌بندی‌شده، پاسخ‌نامه‌ی تشریحی و نتیجه‌ی ثبت‌شده در کارنامه‌ی شماست،
-        تا بتوانید با فضای واقعی کنکور آشنا شوید و پیشرفت خود را در طول سال دنبال کنید.
-      </p>
+      {/* نمایش آزمون‌ها بعد از انتخاب رشته */}
+      {selectedGrade && selectedField && !selectedExam && (
+        <div className="exam-section">
+          <div className="exam-header">
+            <button onClick={() => setSelectedField(null)} className="back-button">
+              ← بازگشت به انتخاب رشته
+            </button>
+            <h2 className="exam-title">
+              {selectedGrade} {selectedField === 'ensani' ? 'انسانی' : selectedField === 'riyazi' ? 'ریاضی' : 'تجربی'}
+            </h2>
+            <p className="eڈxam-subtitle">یکی از آزمون‌های زیر را انتخاب کنید:</p>
+          </div>
 
-      <h2 style={{ marginTop: '2rem', fontSize: '1.3rem', color: '#1e1b4b' }}>نحوه‌ی آزمون‌ها و پرداخت</h2>
-      <p style={{ lineHeight: 2.1, color: '#334155', margin: '0 0 1rem' }}>
-        هر آزمون ۱۰ سؤال تستی دارد. می‌توانید هر تعداد سؤال را که مایلید پاسخ دهید؛ درصد و پاسخ‌نامه فقط برای
-        همان سؤال‌های پاسخ‌داده‌شده نمایش داده می‌شود.
-      </p>
-      <p style={{ lineHeight: 2.1, color: '#334155', margin: '0 0 1rem' }}>
-        نتیجه‌ی هر بار آزمون دادن، جداگانه در کارنامه‌ی شما ثبت می‌شود و می‌توانید آن را با درصدهای قبلی خود مقایسه کنید.
-        هر کاربر کارنامه‌ی مستقل خود را دارد.
-      </p>
-      <p style={{ lineHeight: 2.1, color: '#334155', margin: '0 0 1rem' }}>
-        در هر پایه، درس اول هر آزمون رایگان است. برای سایر درس‌ها، مبلغ ۲۰۰ هزار تومان به حساب واریز می‌شود
-        و بعد از ثبت رسید، لینک آزمون برای شما باز می‌شود.
-      </p>
+          <div className="exam-grid">
+            {exams.map((exam) => (
+              <div
+                key={exam.id}
+                className="exam-card"
+                style={{ '--exam-color': exam.color } as React.CSSProperties}
+                onClick={() => handleExamClick(exam.value)}
+              >
+                <div className="exam-icon">{exam.icon}</div>
+                <h3 className="exam-name">{exam.name}</h3>
+                <p className="exam-description">
+                  آزمون جامع {exam.name} برای پایه {selectedGrade}
+                </p>
+                <div className="exam-button">
+                  انتخاب آزمون
+                </div>
+              </div>
+            ))}
+          </div>
 
-      <h2 style={{ marginTop: '2rem', fontSize: '1.3rem', color: '#1e1b4b' }}>انتخاب رشته</h2>
-      <p style={{ lineHeight: 2.1, color: '#334155', margin: '0 0 1rem' }}>
-        در بخش انتخاب رشته، دانش‌آموز پایه و رشته‌ی خود را انتخاب می‌کند و بر اساس آن، آزمون‌های شخصیت‌شناسی MBTI
-        و رغبت‌سنجی هالند را انجام می‌دهد. نتایج در کارنامه ثبت می‌شود و مشاور با بررسی آن‌ها،
-        پیشنهاد مناسب‌تری برای انتخاب رشته ارائه می‌دهد. برای دانش‌آموزان پایه‌ی یازدهم نیز امکان ثبت درخواست تغییر رشته فراهم است.
-      </p>
+          <button onClick={resetSelection} className="resetButton">
+            انتخاب مجدد پایه و رشته
+          </button>
+        </div>
+      )}
 
-      <h2 style={{ marginTop: '2rem', fontSize: '1.3rem', color: '#1e1b4b' }}>مشاوره‌ی تحصیلی و فردی</h2>
-      <p style={{ lineHeight: 2.1, color: '#334155', margin: '0 0 1rem' }}>
-        علاوه بر آزمون‌ها، مشاوره‌ی فردی برای دانش‌آموز انجام می‌شود تا توانایی‌ها، علاقه‌ها و
-        محدودیت‌ها به‌صورت روشن بررسی شوند و برنامه‌ی درسی و مسیر تحصیلی متناسب با آن‌ها تنظیم شود.
-      </p>
+      {/* نمایش نیم سال‌ها بعد از انتخاب آزمون */}
+      {selectedGrade && selectedField && selectedExam && (
+        <div className="semester-section">
+          <div className="semester-header">
+            <button onClick={goBackToExams} className="back-button">
+              ← بازگشت به انتخاب آزمون
+            </button>
+            <h2 className="semester-title">
+              {exams.find(e => e.value === selectedExam)?.name}
+            </h2>
+            <p className="semester-subtitle">
+              {selectedGrade} {selectedField === 'ensani' ? 'انسانی' : selectedField === 'riyazi' ? 'ریاضی' : 'تجربی'}
+            </p>
+            <p>لطفاً نیم سال مورد نظر را انتخاب کنید:</p>
+          </div>
 
-      <h2 style={{ marginTop: '2rem', fontSize: '1.3rem', color: '#1e1b4b' }}>مشاوره‌ی خانواده</h2>
-      <p style={{ lineHeight: 2.1, color: '#334155', margin: '0 0 1rem' }}>
-        در حوزه‌ی مشاوره‌ی خانواده، به والدین کمک می‌کنیم تا ارتباط سالم‌تری با فرزندان خود برقرار کنند،
-        در تصمیم‌گیری‌های تحصیلی همراه آن‌ها باشند و چالش‌های خانوادگی مؤثر بر درس و آرامش دانش‌آموز را بهتر مدیریت کنند.
-      </p>
+          <div className="semester-buttons">
+            {semesters.map((semester) => (
+              <Link
+                key={semester.id}
+                href={`/exam/${getGradePath(selectedGrade)}/${selectedField}/${selectedExam}/${semester.value}`}
+                style={{ textDecoration: 'none' }}
+              >
+                <div className="semester-card">
+                  <div className="semester-icon">
+                    {semester.id === 1 ? '📖' : '📚'}
+                  </div>
+                  <h3 className="semester-name">{semester.name}</h3>
+                  <p className="semester-description">
+                    {semester.id === 1
+                      ? 'مباحث نیم سال اول'
+                      : 'مباحث نیم سال دوم'}
+                  </p>
+                  <div className="semester-button">
+                    شروع {semester.name}
+                  </div>
+                </div>
+              </Link>
+            ))}
+          </div>
 
-      <h2 style={{ marginTop: '2rem', fontSize: '1.3rem', color: '#1e1b4b' }}>اختلالات یادگیری</h2>
-      <p style={{ lineHeight: 2.1, color: '#334155', margin: '0 0 1rem' }}>
-        بررسی و مشاوره‌ی مربوط به دشواری‌ها و اختلالات یادگیری نیز بخشی از فعالیت‌های مرکز است.
-        هدف این است که مشکلات یادگیری زودتر شناسایی شوند و راهکارهای مطالعه‌ی متناسب با هر دانش‌آموز ارائه شود.
-      </p>
-
-      <h2 style={{ marginTop: '2rem', fontSize: '1.3rem', color: '#1e1b4b' }}>استرس، اضطراب و افسردگی</h2>
-      <p style={{ lineHeight: 2.1, color: '#334155', margin: '0 0 1rem' }}>
-        مشاوره‌ی مربوط به استرس، اضطراب و افسردگی، به‌ویژه در دوران آزمون و تصمیم‌گیری‌های سرنوشت‌ساز،
-        در مرکز ارائه می‌شود. در مواردی که نیاز به تشخیص و درمان تخصصی باشد، دانش‌آموز و خانواده به متخصص مربوطه ارجاع داده می‌شوند.
-      </p>
-
-      <p style={{ lineHeight: 2.1, color: '#334155', marginTop: '2rem' }}>
-        برای پرسش و مشاوره می‌توانید از بخش تماس در سایت استفاده کنید.
-      </p>
+          <button onClick={resetSelection} className="resetButton">
+            انتخاب مجدد پایه و رشته
+          </button>
+        </div>
+      )}
     </div>
   );
 }
